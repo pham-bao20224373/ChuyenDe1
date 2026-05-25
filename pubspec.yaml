@@ -1,0 +1,37 @@
+name: app_cd2
+description: "Ứng dụng Luyện Thi Cấp 3 - Toán, Lý, Hóa, Anh"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.1.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # HTTP requests
+  http: ^1.1.0
+
+  # State management
+  provider: ^6.1.1
+
+  # Percent indicator (biểu đồ tròn kết quả)
+  percent_indicator: ^4.2.3
+
+  # Định dạng ngày tháng
+  intl: ^0.19.0
+
+  # Google Fonts
+  google_fonts: ^6.1.0
+
+  # Icons
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true

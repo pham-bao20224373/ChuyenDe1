@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Difficulty {
+  easy
+  medium
+  hard
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(150)
+  password  String   @db.VarChar(255)
+  avatar    String?  @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  results   Result[]
+
+  @@map("users")
+}
+
+model Subject {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(100)
+  icon        String?  @db.VarChar(50)
+  color       String   @default("#2196F3") @db.VarChar(20)
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  exams       Exam[]
+
+  @@map("subjects")
+}
+
+model Exam {
+  id              Int        @id @default(autoincrement())
+  subjectId       Int        @map("subject_id")
+  title           String     @db.VarChar(200)
+  description     String?
+  durationMinutes Int        @default(45) @map("duration_minutes")
+  totalQuestions  Int        @default(0) @map("total_questions")
+  difficulty      Difficulty @default(medium)
+  createdAt       DateTime   @default(now()) @map("created_at")
+  subject         Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  questions       Question[]
+  results         Result[]
+
+  @@map("exams")
+}
+
+model Question {
+  id          Int            @id @default(autoincrement())
+  examId      Int            @map("exam_id")
+  topic       String?        @db.VarChar(150)
+  content     String
+  explanation String?
+  createdAt   DateTime       @default(now()) @map("created_at")
+  exam        Exam           @relation(fields: [examId], references: [id], onDelete: Cascade)
+  answers     Answer[]
+  details     ResultDetail[]
+
+  @@map("questions")
+}
+
+model Answer {
+  id        Int            @id @default(autoincrement())
+  questionId Int           @map("question_id")
+  content   String
+  isCorrect Boolean        @default(false) @map("is_correct")
+  question  Question       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  details   ResultDetail[] @relation("SelectedAnswer")
+
+  @@map("answers")
+}
+
+model Result {
+  id              Int            @id @default(autoincrement())
+  userId          Int            @map("user_id")
+  examId          Int            @map("exam_id")
+  score           Decimal        @default(0) @db.Decimal(5, 2)
+  totalQuestions  Int            @default(0) @map("total_questions")
+  correctAnswers  Int            @default(0) @map("correct_answers")
+  wrongAnswers    Int            @default(0) @map("wrong_answers")
+  durationSeconds Int            @default(0) @map("duration_seconds")
+  submittedAt     DateTime       @default(now()) @map("submitted_at")
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exam            Exam           @relation(fields: [examId], references: [id], onDelete: Cascade)
+  details         ResultDetail[]
+
+  @@map("results")
+}
+
+model ResultDetail {
+  id               Int       @id @default(autoincrement())
+  resultId         Int       @map("result_id")
+  questionId       Int       @map("question_id")
+  selectedAnswerId Int?      @map("selected_answer_id")
+  isCorrect        Boolean   @default(false) @map("is_correct")
+  result           Result    @relation(fields: [resultId], references: [id], onDelete: Cascade)
+  question         Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedAnswer   Answer?   @relation("SelectedAnswer", fields: [selectedAnswerId], references: [id], onDelete: SetNull)
+
+  @@unique([resultId, questionId])
+  @@map("result_details")
+}
